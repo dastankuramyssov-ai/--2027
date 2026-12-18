@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Северный терминал. Сообщение № 1</title>
+<style>
+  :root {
+    --bg: #dfe5ea;
+    --paper: #f6f7f4;
+    --ink: #18222e;
+    --muted: #5b6672;
+    --rule: #b7c0c8;
+    --stamp: #a8281f;
+    --seal: #26486e;
+    --ok: #1f6b45;
+    --smudge: #8a8f94;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 24px 14px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 17px;
+  }
+  .sheet {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--seal);
+    padding: 28px 26px 32px;
+    position: relative;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .head p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .stamp {
+    flex: none;
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    padding: 4px 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: center;
+    transform: rotate(-4deg);
+    border-radius: 3px;
+  }
+  .message p { margin: 0 0 14px; max-width: 62ch; }
+  .message p:last-child { margin-bottom: 0; }
+
+  .cargo {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0;
+    font-size: 0.95rem;
+  }
+  .cargo th, .cargo td {
+    text-align: left;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .cargo th { width: 42%; font-weight: 500; color: var(--muted); padding-right: 12px; }
+
+  h2 { font-size: 1.05rem; margin: 28px 0 10px; font-weight: 600; }
+
+  .waybill {
+    border: 1px dashed var(--smudge);
+    background: #fbfbf8;
+    padding: 14px 14px 10px;
+    overflow-x: auto;
+  }
+  .waybill-title {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .waybill table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.95rem;
+  }
+  .waybill td { padding: 5px 0; border-bottom: 1px solid #dcdcd4; vertical-align: top; }
+  .waybill td:first-child { width: 52%; padding-right: 10px; }
+  /* Set to bold to make the first letters easier to notice (easy mode). */
+  .waybill td:first-child .l { font-weight: 400; }
+  .waybill.easy td:first-child .l { font-weight: 700; }
+  .smudge {
+    display: inline-block;
+    min-width: 7ch;
+    height: 1em;
+    vertical-align: -2px;
+    background: repeating-linear-gradient(135deg, #6f757a 0 3px, #9ba0a4 3px 6px);
+    border-radius: 2px;
+    opacity: 0.85;
+  }
+  .smudge.s { min-width: 4ch; }
+  .smudge.m { min-width: 10ch; }
+
+  .task p { margin: 0 0 10px; max-width: 62ch; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  label { position: absolute; left: -9999px; }
+  input[type="text"] {
+    flex: 1 1 200px;
+    font: inherit;
+    padding: 11px 12px;
+    border: 1px solid var(--muted);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 3px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--seal);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: #1c3a5a; }
+  input:focus-visible, button:focus-visible {
+    outline: 3px solid #e0a100;
+    outline-offset: 2px;
+  }
+  .feedback {
+    min-height: 1.6em;
+    margin: 12px 0 0;
+    font-size: 0.95rem;
+  }
+  .feedback.err { color: var(--stamp); }
+  .next {
+    display: none;
+    margin-top: 22px;
+    padding: 16px 16px 14px;
+    border: 2px solid var(--ok);
+    background: #f0f7f2;
+  }
+  .next.open { display: block; }
+  .next h2 { margin-top: 0; color: var(--ok); }
+  .next p { margin: 0 0 10px; }
+  .next a { color: var(--seal); font-weight: 600; }
+
+  @media (max-width: 420px) {
+    body { font-size: 16px; padding: 12px 8px 36px; }
+    .sheet { padding: 20px 16px 24px; }
+    .head { flex-direction: column-reverse; }
+    .stamp { align-self: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <header class="head">
+    <div>
+      <h1>Северный терминал. Сообщение № 1</h1>
+      <p>Диспетчерская служба</p>
+    </div>
+    <div class="stamp">ГРУЗ<br>НЕ НАЙДЕН</div>
+  </header>
+
+  <section class="message">
+    <p>Каждый год в ночь на 31 декабря отправляется главный новогодний контейнер. В этом году он не прибыл в пункт назначения.</p>
+    <p>Груз числится «в пути», но ни один терминал не фиксирует его после отправления. Накладная повреждена, часть записей утрачена.</p>
+    <p>Я диспетчер Северного терминала и не могу покинуть пост. Если вы читаете это сообщение, значит, вы разбираетесь в грузах. Помогите найти контейнер до Нового года.</p>
+  </section>
+
+  <table class="cargo" aria-label="Карточка груза">
+    <tr><th>Номер груза</th><td>НГ-2027</td></tr>
+    <tr><th>Отправитель</th><td>Северный терминал</td></tr>
+    <tr><th>Получатель</th><td>не указан (поле повреждено)</td></tr>
+    <tr><th>Статус</th><td>местонахождение неизвестно</td></tr>
+    <tr><th>Срок доставки</th><td>до 31 декабря</td></tr>
+  </table>
+
+  <section class="task">
+    <h2>Сохранившийся фрагмент накладной</h2>
+    <div class="waybill" id="waybill">
+      <p class="waybill-title">НАКЛАДНАЯ № НГ-2027 · копия 2 · повреждена</p>
+      <table>
+        <tr><td><span class="l">К</span>од груза</td><td>НГ-2027</td></tr>
+        <tr><td><span class="l">О</span>тправитель</td><td>Северный терминал</td></tr>
+        <tr><td><span class="l">Н</span>аименование груза</td><td>Новогодний контейнер</td></tr>
+        <tr><td><span class="l">Т</span>ип упаковки</td><td>Опломбированный</td></tr>
+        <tr><td><span class="l">Е</span>диница измерения</td><td>1 контейнер</td></tr>
+        <tr><td><span class="l">Й</span><span class="smudge m"></span></td><td><span class="smudge"></span></td></tr>
+        <tr><td><span class="l">Н</span>омер пломбы</td><td>2027-31-12</td></tr>
+        <tr><td><span class="l">Е</span><span class="smudge s"></span></td><td><span class="smudge"></span></td></tr>
+        <tr><td><span class="l">Р</span>ейс</td><td><span class="smudge m"></span></td></tr>
+      </table>
+    </div>
+
+    <h2>Задача</h2>
+    <p>Чтобы начать поиск, нужно восстановить документ. Заглавные буквы граф накладной, а не её содержимое, называют то, что мы ищем.</p>
+    <p>Введите это слово.</p>
+
+    <form id="answer-form" autocomplete="off">
+      <label for="answer">Ответ</label>
+      <input type="text" id="answer" name="answer" placeholder="Введите слово" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Проверить</button>
+    </form>
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+    <div class="next" id="next">
+      <h2>Доступ подтверждён</h2>
+      <!-- Replace the text below with the content of Stage 2 or the link to it. -->
+      <p>Документ восстановлен. Следующий пункт маршрута найден.</p>
+      <p><a id="next-link" href="#">Перейти к следующему этапу</a></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---- Settings ---------------------------------------------------------
+  // SHA-256 of the normalized answer (lowercase, "ё" -> "е", no spaces).
+  // To change the answer, compute a new hash, see README instructions.
+  var ANSWER_HASH = "dea0d3af8312d8bb398728c125b434f4631b19c79cd69f51196ed15c78d10abe";
+  // Link to the next stage. Leave "#" until the next page exists.
+  var NEXT_URL = "#";
+  // true: first letters of the waybill fields are shown in bold (easier).
+  var EASY_MODE = false;
+  // -----------------------------------------------------------------------
+
+  if (EASY_MODE) document.getElementById("waybill").classList.add("easy");
+  document.getElementById("next-link").setAttribute("href", NEXT_URL);
+
+  function normalize(s) {
+    return s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, "");
+  }
+
+  async function sha256(text) {
+    var data = new TextEncoder().encode(text);
+    var buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  document.getElementById("answer-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fb = document.getElementById("feedback");
+    var value = normalize(document.getElementById("answer").value);
+    fb.className = "feedback";
+    if (!value) { fb.textContent = "Введите слово."; fb.classList.add("err"); return; }
+    if (!window.crypto || !crypto.subtle) {
+      fb.textContent = "Браузер не поддерживает проверку. Откройте страницу по защищённой ссылке (https).";
+      fb.classList.add("err");
+      return;
+    }
+    var hash = await sha256(value);
+    if (hash === ANSWER_HASH) {
+      fb.textContent = "";
+      var next = document.getElementById("next");
+      next.classList.add("open");
+      next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      fb.textContent = "Данные не совпадают с журналом. Проверьте накладную ещё раз.";
+      fb.classList.add("err");
+    }
+  });
+</script>
+</body>
+</html>
