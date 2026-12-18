@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Таможенный пост. Декларация</title>
+<style>
+  :root {
+    --bg: #dfe5ea;
+    --paper: #f6f7f4;
+    --ink: #18222e;
+    --muted: #5b6672;
+    --rule: #b7c0c8;
+    --stamp: #a8281f;
+    --seal: #26486e;
+    --ok: #1f6b45;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 24px 14px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 17px;
+  }
+  .sheet {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--stamp);
+    padding: 28px 26px 32px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .head h1 { margin: 0; font-size: 1.25rem; line-height: 1.25; font-weight: 600; }
+  .head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .stamp {
+    flex: none;
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    padding: 4px 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: center;
+    transform: rotate(3deg);
+    border-radius: 3px;
+  }
+  .message p { margin: 0 0 14px; max-width: 62ch; }
+  .message p:last-child { margin-bottom: 0; }
+  .who { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+
+  h2 { font-size: 1.05rem; margin: 28px 0 10px; font-weight: 600; }
+
+  .scroll { overflow-x: auto; }
+  .decl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    min-width: 440px;
+  }
+  .decl th, .decl td {
+    border: 1px solid var(--rule);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .decl th { background: #e9edf0; font-weight: 600; font-size: 0.88rem; }
+  .decl td.code { font-family: "Courier New", Courier, monospace; letter-spacing: 0.04em; white-space: nowrap; }
+  .decl td.num { width: 2.2em; color: var(--muted); }
+
+  .remarks {
+    margin-top: 14px;
+    border: 1px dashed var(--muted);
+    padding: 10px 14px;
+    background: #fbfbf8;
+  }
+  .remarks .lbl { font-size: 0.85rem; color: var(--muted); margin: 0 0 4px; }
+  .morse {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+    margin: 0;
+    word-break: break-word;
+  }
+
+  details { margin-top: 14px; border: 1px solid var(--rule); background: #fbfbf8; }
+  summary { cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 0.95rem; }
+  details .inner { padding: 0 14px 12px; }
+  .ref {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 6px 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.9rem;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ref b { display: inline-block; width: 1.4em; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+
+  .task p { margin: 0 0 10px; max-width: 62ch; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  label { position: absolute; left: -9999px; }
+  input[type="text"] {
+    flex: 1 1 200px;
+    font: inherit;
+    padding: 11px 12px;
+    border: 1px solid var(--muted);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 3px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--seal);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: #1c3a5a; }
+  button.ghost { background: transparent; color: var(--seal); border: 1px solid var(--seal); }
+  button.ghost:hover { background: #e9edf0; }
+  input:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid #e0a100;
+    outline-offset: 2px;
+  }
+  .feedback { min-height: 1.6em; margin: 12px 0 0; font-size: 0.95rem; }
+  .feedback.err { color: var(--stamp); }
+
+  .help { margin-top: 18px; }
+  .help-note {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--seal);
+    background: #eef2f6;
+    font-size: 0.95rem;
+  }
+  .help-note.open { display: block; }
+  .help-hidden { display: none; }
+
+  .next {
+    display: none;
+    margin-top: 22px;
+    padding: 16px 16px 14px;
+    border: 2px solid var(--ok);
+    background: #f0f7f2;
+  }
+  .next.open { display: block; }
+  .next h2 { margin-top: 0; color: var(--ok); }
+  .next p { margin: 0 0 10px; }
+  .next a { color: var(--seal); font-weight: 600; }
+
+  @media (max-width: 420px) {
+    body { font-size: 16px; padding: 12px 8px 36px; }
+    .sheet { padding: 20px 16px 24px; }
+    .head { flex-direction: column-reverse; }
+    .stamp { align-self: flex-start; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <header class="head">
+    <div>
+      <h1>Таможенный пост. Декларация № НГ-2027-Т</h1>
+      <p>Контроль транзитных грузов</p>
+    </div>
+    <div class="stamp">ТРЕБУЕТСЯ<br>ПРОВЕРКА</div>
+  </header>
+
+  <section class="message">
+    <p class="who">Инспектор таможенного поста:</p>
+    <p>Груз № НГ-2027 прошёл через наш пост, но декларация оформлена с нарушениями. Без подтверждения дальнейшее движение запрещено.</p>
+    <p>Изучите документ и предъявите пароль таможенного поста.</p>
+  </section>
+
+  <h2>Декларация на товары</h2>
+  <div class="scroll">
+    <table class="decl">
+      <tr><th>№</th><th>Наименование товара</th><th>Код товара</th></tr>
+      <tr><td class="num">1</td><td>Ёлочные украшения</td><td class="code">9505100020</td></tr>
+      <tr><td class="num">2</td><td>Гирлянды светодиодные</td><td class="code">9405400018</td></tr>
+      <tr><td class="num">3</td><td>Бумага упаковочная подарочная</td><td class="code">4823909001</td></tr>
+      <tr><td class="num">4</td><td>Конфеты шоколадные</td><td class="code">1806900015</td></tr>
+      <tr><td class="num">5</td><td>Мандарины свежие</td><td class="code">0805210009</td></tr>
+      <tr><td class="num">6</td><td>Открытки новогодние</td><td class="code">4909000010</td></tr>
+      <tr><td class="num">7</td><td>Свечи праздничные</td><td class="code">3406000020</td></tr>
+    </table>
+  </div>
+
+  <div class="remarks">
+    <p class="lbl">Особые отметки инспектора:</p>
+    <p class="morse" aria-label="Запись азбукой Морзе">.- .-.. ..-. .- .-- .. -</p>
+  </div>
+
+  <details>
+    <summary>Справочный лист таможенника (азбука Морзе)</summary>
+    <div class="inner">
+      <ul class="ref">
+        <li><b>А</b>.-</li><li><b>Б</b>-...</li><li><b>В</b>.--</li><li><b>Г</b>--.</li>
+        <li><b>Д</b>-..</li><li><b>Е</b>.</li><li><b>Ж</b>...-</li><li><b>З</b>--..</li>
+        <li><b>И</b>..</li><li><b>Й</b>.---</li><li><b>К</b>-.-</li><li><b>Л</b>.-..</li>
+        <li><b>М</b>--</li><li><b>Н</b>-.</li><li><b>О</b>---</li><li><b>П</b>.--.</li>
+        <li><b>Р</b>.-.</li><li><b>С</b>...</li><li><b>Т</b>-</li><li><b>У</b>..-</li>
+        <li><b>Ф</b>..-.</li><li><b>Х</b>....</li><li><b>Ц</b>-.-.</li><li><b>Ч</b>---.</li>
+        <li><b>Ш</b>----</li><li><b>Щ</b>--.-</li><li><b>Ъ</b>--.--</li><li><b>Ы</b>-.--</li>
+        <li><b>Ь</b>-..-</li><li><b>Э</b>..-..</li><li><b>Ю</b>..--</li><li><b>Я</b>.-.-</li>
+      </ul>
+    </div>
+  </details>
+
+  <section class="task">
+    <h2>Пароль таможенного поста</h2>
+    <p>Введите слово, которое следует из документа.</p>
+
+    <form id="answer-form" autocomplete="off">
+      <label for="answer">Пароль</label>
+      <input type="text" id="answer" name="answer" placeholder="Введите пароль" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Предъявить</button>
+    </form>
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+    <div class="help help-hidden" id="help">
+      <button type="button" class="ghost" id="help-btn">Запросить помощь у диспетчера</button>
+      <div class="help-note" id="help-note" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="next" id="next">
+      <h2>Пароль принят</h2>
+      <!-- Replace the text below with the content of Stage 3 or the link to it. -->
+      <p>Инспектор подтвердил документы. Груз следует транзитом дальше.</p>
+      <p><a id="next-link" href="#">Перейти к следующему этапу</a></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---- Settings ---------------------------------------------------------
+  // SHA-256 of the normalized answer (lowercase, "ё" -> "е", no spaces).
+  var ANSWER_HASH = "285ff06f20d98a53eecedb6f009997dde0c08dcbb01822057534fc35e7aa5263";
+  // Link to the next stage. Leave "#" until the next page exists.
+  var NEXT_URL = "#";
+  // Seconds before the help button appears (use 0 for testing).
+  var HELP_DELAY_SECONDS = 120;
+  // Hints are shown one by one on each press of the help button.
+  var HINTS = [
+    "Диспетчер: сообщение в особых отметках записано азбукой Морзе. Расшифруйте его по справочному листу, это ключ.",
+    "Диспетчер: в кодах товаров значимы только последние две цифры. Числа нужно перевести в буквы по алфавиту, в нём 33 буквы.",
+    "Диспетчер: проверьте порядок. Берите строки декларации сверху вниз, от первой до седьмой."
+  ];
+  // -----------------------------------------------------------------------
+
+  document.getElementById("next-link").setAttribute("href", NEXT_URL);
+
+  function normalize(s) {
+    return s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, "");
+  }
+
+  async function sha256(text) {
+    var data = new TextEncoder().encode(text);
+    var buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  document.getElementById("answer-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var fb = document.getElementById("feedback");
+    var value = normalize(document.getElementById("answer").value);
+    fb.className = "feedback";
+    if (!value) { fb.textContent = "Введите пароль."; fb.classList.add("err"); return; }
+    if (!window.crypto || !crypto.subtle) {
+      fb.textContent = "Браузер не поддерживает проверку. Откройте страницу по защищённой ссылке (https).";
+      fb.classList.add("err");
+      return;
+    }
+    var hash = await sha256(value);
+    if (hash === ANSWER_HASH) {
+      fb.textContent = "";
+      var next = document.getElementById("next");
+      next.classList.add("open");
+      next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      fb.textContent = "Пароль не совпадает с данными декларации. Проверьте документ ещё раз.";
+      fb.classList.add("err");
+    }
+  });
+
+  // Timed help
+  var help = document.getElementById("help");
+  var note = document.getElementById("help-note");
+  var hintIndex = 0;
+  setTimeout(function () { help.classList.remove("help-hidden"); }, HELP_DELAY_SECONDS * 1000);
+  document.getElementById("help-btn").addEventListener("click", function () {
+    note.classList.add("open");
+    note.textContent = HINTS[Math.min(hintIndex, HINTS.length - 1)];
+    if (hintIndex < HINTS.length - 1) hintIndex++;
+  });
+</script>
+</body>
+</html>
